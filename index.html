@@ -337,7 +337,7 @@ $('music').onclick=()=>{
   ytFrame.src='https://www.youtube-nocookie.com/embed/PEM0Vs8jf1w?autoplay=1&playsinline=1&rel=0';
   ytFrame.allow='autoplay; encrypted-media; picture-in-picture';
   ytFrame.allowFullscreen=true;
-  ytFrame.style.cssText='position:fixed;right:16px;bottom:16px;width:min(220px,42vw);aspect-ratio:16/9;height:auto;border:0;border-radius:12px;z-index:9999;box-shadow:0 5px 22px #75224755';
+  ytFrame.style.cssText='position:fixed;left:-10px;bottom:-10px;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
   document.body.append(ytFrame);
   $('music').classList.add('on');
   $('music').ariaLabel='Jeda musik';
