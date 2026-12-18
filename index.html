@@ -329,8 +329,24 @@ $('album').replaceChildren();for(let p of state.photos){let f=document.createEle
 render();
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentNode.close());
 $('openLetter').onclick=()=>$('note').showModal();$('next').onclick=()=>{$('note').close();$('recap').scrollIntoView({behavior:'smooth'})}
-let audio,timer,n=0;
-$('music').onclick=async()=>{if(!audio)audio=new AudioContext();if(timer){clearInterval(timer);timer=null;await audio.suspend()}else{await audio.resume();let play=()=>{let o=audio.createOscillator(),a=audio.createGain(),t=audio.currentTime;o.frequency.value=261.63*2**([0,7,12,16,14,12,7,4,-3,4,9,12,16,12,9,4,-5,2,7,11,14,11,7,2,-7,0,5,9,12,9,7,5][n++%32]/12);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.085,t+.04);a.gain.exponentialRampToValueAtTime(.0001,t+2);o.connect(a).connect(audio.destination);o.start();o.stop(t+2)};play();timer=setInterval(play,420)}$('music').classList.toggle('on',!!timer);$('music').ariaLabel=timer?'Jeda musik':'Putar musik'}
+let ytFrame=null;
+$('music').onclick=()=>{
+ if(!ytFrame){
+  ytFrame=document.createElement('iframe');
+  ytFrame.title='JVKE - golden hour';
+  ytFrame.src='https://www.youtube-nocookie.com/embed/PEM0Vs8jf1w?autoplay=1&playsinline=1&rel=0';
+  ytFrame.allow='autoplay; encrypted-media; picture-in-picture';
+  ytFrame.allowFullscreen=true;
+  ytFrame.style.cssText='position:fixed;right:16px;bottom:16px;width:min(220px,42vw);aspect-ratio:16/9;height:auto;border:0;border-radius:12px;z-index:9999;box-shadow:0 5px 22px #75224755';
+  document.body.append(ytFrame);
+  $('music').classList.add('on');
+  $('music').ariaLabel='Jeda musik';
+ }else{
+  ytFrame.remove();ytFrame=null;
+  $('music').classList.remove('on');
+  $('music').ariaLabel='Putar musik';
+ }
+};
 if(editing){
 try{let req=indexedDB.open('surat',1);req.onupgradeneeded=()=>req.result.createObjectStore('draft');req.onsuccess=()=>{db=req.result;let q=db.transaction('draft').objectStore('draft').get(1);q.onsuccess=()=>{if(q.result&&!$('edit').open){state=q.result;render()}}}}catch{}
 function rows(){$('rows').replaceChildren();draft.forEach((p,i)=>{let row=document.createElement('div'),im=new Image(),cap=document.createElement('input');row.className='row';im.src=p.src;cap.placeholder='Cerita foto';cap.value=p.caption;cap.oninput=()=>p.caption=cap.value;row.append(im,cap);for(let [label,title] of [['↑','Pindah ke atas'],['×','Hapus foto']]){let b=document.createElement('button');b.textContent=label;b.title=title;b.disabled=label==='↑'&&!i;b.onclick=()=>{if(label==='×')draft.splice(i,1);else [draft[i-1],draft[i]]=[draft[i],draft[i-1]];rows()};row.append(b)}$('rows').append(row)})}
